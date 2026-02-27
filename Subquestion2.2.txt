@@ -1,0 +1,21 @@
+! vcftools --vcf /lustre/shared/ABG30306/Project_Lamprey/data/subset_Lampreys_ABG30306.vcf --chr OZ110963.1 --from-bp 5700000 --to-bp 9500000 --out OZ110963_region1_reg --recode
+! plink --vcf OZ110963_region1_reg.recode.vcf --geno 0.05 --ibs-matrix --distance square --make-rel square --out OZ110963_region1_reg --allow-extra-chr
+
+# we can then plot the dendrogram based on the ibs (identity by state) estimation
+# Note: I'm not happy with this plot, I'm looking for something prettyer
+fig = plt.figure()
+dstmatrix = 1 - np.loadtxt('OZ110963_region1_reg.mibs')
+ids = pd.read_csv('better_names.mibs.id', sep='\t', header = None)
+dists = squareform(dstmatrix)
+linkage_matrix = linkage(dists, "single")
+
+dendrogram(linkage_matrix, labels = list(ids[1]))
+
+fig.set_figwidth(10)
+fig.set_figheight(10)
+plt.title("Cluster Analysis Of Lampetra Chromosome 56: 5.7 - 9.5 Mbp")
+plt.xlabel("Sample Names")
+plt.ylabel("Dissimilarity")
+
+plt.savefig('5700000-9500000.jpg')
+plt.show()
